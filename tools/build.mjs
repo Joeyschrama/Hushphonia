@@ -1,4 +1,5 @@
-// Makes the folders dist/chrome and dist/firefox from the shared code in extension/.
+// Makes the folders dist/chrome, dist/firefox (downloaded from GitHub) and dist/firefox-store
+// (for addons.mozilla.org) from the shared code in extension/.
 // Only the manifest differs per browser.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +25,17 @@ function firefox({ minimum_chrome_version, ...m }) {
   };
 }
 
-for (const [browser, content] of Object.entries({ chrome: manifest, firefox: firefox(manifest) })) {
+// Mozilla refuses an update_url in its own store and accepts each version number only once,
+// also across the store and GitHub. So the store version gets an extra .1: 2.1.0 becomes 2.1.0.1.
+function firefoxStore(m) {
+  const store = firefox(m);
+  store.version = `${m.version}.1`;
+  delete store.browser_specific_settings.gecko.update_url;
+  return store;
+}
+
+const builds = { chrome: manifest, firefox: firefox(manifest), 'firefox-store': firefoxStore(manifest) };
+for (const [browser, content] of Object.entries(builds)) {
   const dir = path.join(root, 'dist', browser);
   fs.rmSync(dir, { recursive: true, force: true });
   fs.cpSync(path.join(root, 'extension'), dir, { recursive: true });
@@ -46,4 +57,4 @@ fs.writeFileSync(path.join(root, 'dist/firefox-updates.json'), `${JSON.stringify
     },
   },
 }, null, 2)}\n`);
-console.log(`built ${version}: dist/chrome, dist/firefox`);
+console.log(`built ${version}: dist/chrome, dist/firefox, dist/firefox-store`);
