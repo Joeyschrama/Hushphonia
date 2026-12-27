@@ -52,3 +52,7 @@ node av-sync.mjs        # flash versus beep
 ```
 
 `TIMIT=/path/to/timit node quality.mjs` measures how much each kind of sound changes. It needs the TIMIT sample from NLTK (`nltk.download('timit')`), which is not included here.
+
+## License
+
+[MIT](LICENSE)
