@@ -26,10 +26,12 @@ function firefox({ minimum_chrome_version, ...m }) {
 }
 
 // Mozilla refuses an update_url in its own store and accepts each version number only once,
-// also across the store and GitHub. So the store version gets an extra .1: 2.1.0 becomes 2.1.0.1.
+// also across the store and GitHub. So the store version gets an extra number: 2.1.0 becomes 2.1.0.1.
+// Raise STORE_BUILD when a number was already uploaded; set it back to 1 for a new version.
+const STORE_BUILD = 2; // 2.1.0.1 was uploaded outside the store
 function firefoxStore(m) {
   const store = firefox(m);
-  store.version = `${m.version}.1`;
+  store.version = `${m.version}.${STORE_BUILD}`;
   delete store.browser_specific_settings.gecko.update_url;
   return store;
 }
