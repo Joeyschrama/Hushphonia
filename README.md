@@ -3,14 +3,15 @@
 </p>
 
 <p align="center">
-  <a href="extension/manifest.json"><img src="https://img.shields.io/github/manifest-json/v/Joeyschrama/Hushphonia?filename=extension%2Fmanifest.json&style=for-the-badge&label=version&labelColor=0b2430&color=2b7a6b" alt="Current version"></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/works_in-Chrome_%7C_Edge_%7C_Brave-6cc3b0?style=for-the-badge&labelColor=0b2430" alt="Works in Chrome, Edge and Brave"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3b79a?style=for-the-badge&labelColor=0b2430" alt="MIT license"></a>
-  <a href="#privacy"><img src="https://img.shields.io/badge/data_collected-none-3fb950?style=for-the-badge&labelColor=0b2430" alt="Collects no data"></a>
+  <a href="https://github.com/Joeyschrama/Hushphonia/releases/latest"><img src="https://raw.githubusercontent.com/Joeyschrama/Hushphonia/badges/release.svg" alt="Latest release"></a>
+  <a href="https://github.com/Joeyschrama/Hushphonia/releases"><img src="https://raw.githubusercontent.com/Joeyschrama/Hushphonia/badges/downloads.svg" alt="Number of downloads"></a>
+  <a href="https://github.com/Joeyschrama/Hushphonia/stargazers"><img src="https://raw.githubusercontent.com/Joeyschrama/Hushphonia/badges/stars.svg" alt="Number of stars"></a>
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/Joeyschrama/Hushphonia/badges/license.svg" alt="MIT license"></a>
+  <a href="#privacy"><img src="https://raw.githubusercontent.com/Joeyschrama/Hushphonia/badges/data.svg" alt="Collects no data"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Joeyschrama/Hushphonia/archive/refs/heads/main.zip"><strong>Download</strong></a> ·
+  <a href="https://github.com/Joeyschrama/Hushphonia/releases/latest"><strong>Download</strong></a> ·
   <a href="#before-and-after">Before and after</a> ·
   <a href="#what-you-get">Features</a> ·
   <a href="#installation">Installation</a> ·
@@ -67,11 +68,11 @@ Measured on 80 recorded American English sentences with the default **Balanced**
 
 You need Chrome, Edge, Brave or another Chromium browser, version 111 or newer. Firefox is not supported.
 
-1. [Download the zip](https://github.com/Joeyschrama/Hushphonia/archive/refs/heads/main.zip) and unzip it into a folder
-   you keep.
+1. Download the zip from the [latest release](https://github.com/Joeyschrama/Hushphonia/releases/latest) and unzip it into a
+   folder you keep.
 2. Open `chrome://extensions` (`edge://extensions`, `brave://extensions`).
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the `extension` folder.
+4. Click **Load unpacked** and select that folder.
 5. Reload any open YouTube tabs and start a video.
 
 > [!TIP]
@@ -160,9 +161,12 @@ node av-sync.mjs        # flash versus beep
 `TIMIT=/path/to/timit node quality.mjs` measures how much each kind of sound changes. It needs the TIMIT sample from NLTK
 (`nltk.download('timit')`), which is not included here.
 
-`node tools/readme-images.mjs`, from the main folder, redraws the pictures on this page.
+`node tools/readme-images.mjs`, from the main folder, redraws the pictures on this page. The badges are drawn by
+`tools/badges.mjs`, which runs by itself on GitHub.
 
 </details>
+
+To publish a release, set `version` in `extension/manifest.json`, then push a matching tag such as `v2.0.1`.
 
 ## Questions and ideas
 

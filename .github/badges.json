@@ -1,0 +1,10 @@
+{
+  "labelColor": "#0b2430",
+  "badges": [
+    { "file": "release", "label": "release", "metric": "release", "color": "#2b7a6b" },
+    { "file": "downloads", "label": "downloads", "metric": "downloads", "color": "#6cc3b0" },
+    { "file": "stars", "label": "stars", "metric": "stars", "color": "#f2c14e" },
+    { "file": "license", "label": "license", "value": "MIT", "color": "#f3b79a" },
+    { "file": "data", "label": "data collected", "value": "none", "color": "#3fb950" }
+  ]
+}

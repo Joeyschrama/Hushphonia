@@ -1,0 +1,41 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the manifest version
+        run: test "v$(jq -r .version extension/manifest.json)" = "$GITHUB_REF_NAME"
+
+      - name: Validate
+        run: |
+          for file in extension/*.js; do node --check "$file"; done
+          cd tests
+          node passthrough.mjs
+          node migration.mjs
+
+      - name: Package
+        run: |
+          mkdir -p dist
+          cp LICENSE extension/
+          (cd extension && zip -qr "../dist/hushphonia-$GITHUB_REF_NAME.zip" .)
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A release made on the GitHub website already exists when this runs: only add the zip then.
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Hushphonia $GITHUB_REF_NAME" --generate-notes
+          fi
