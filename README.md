@@ -1,57 +1,174 @@
-# Hushphonia
+<p align="center">
+  <img src="docs/images/banner.webp" alt="Hushphonia: softer speech for YouTube. The popup in light and dark, with a slider for each kind of sound" width="100%">
+</p>
 
-Softer speech for YouTube. A browser extension that softens hard P/B/T/D/K sounds, sharp S sounds and mouth noises while you watch. Made for misophonia. All sound is processed on your own computer; nothing is sent or recorded.
+<p align="center">
+  <a href="extension/manifest.json"><img src="https://img.shields.io/github/manifest-json/v/Joeyschrama/Hushphonia?filename=extension%2Fmanifest.json&style=for-the-badge&label=version&labelColor=0b2430&color=2b7a6b" alt="Current version"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/works_in-Chrome_%7C_Edge_%7C_Brave-6cc3b0?style=for-the-badge&labelColor=0b2430" alt="Works in Chrome, Edge and Brave"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-f3b79a?style=for-the-badge&labelColor=0b2430" alt="MIT license"></a>
+  <a href="#privacy"><img src="https://img.shields.io/badge/data_collected-none-3fb950?style=for-the-badge&labelColor=0b2430" alt="Collects no data"></a>
+</p>
 
-## Install (Chrome, Edge, Brave, Opera)
+<p align="center">
+  <a href="https://github.com/Joeyschrama/Hushphonia/archive/refs/heads/main.zip"><strong>Download</strong></a> ·
+  <a href="#before-and-after">Before and after</a> ·
+  <a href="#what-you-get">Features</a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
-1. Go to `chrome://extensions` (Edge: `edge://extensions`).
-2. Turn on **Developer mode**.
-3. Download this repository (**Code > Download ZIP**), unpack it, choose **Load unpacked** and select the `extension` folder.
-4. Refresh open YouTube tabs and start a video.
+Hushphonia is a browser extension that softens the speech sounds that are hard to bear with misophonia: the popping P in
+*pipe* and *pump*, hard T and K, sharp S, lip smacks and breaths. It works live while you watch YouTube, and leaves the
+rest of the voice alone.
 
-Keep the folder: the browser runs the extension from it.
+## Before and after
 
-**Updating:** click the round arrow on the Hushphonia card, then refresh YouTube.
+<p align="center">
+  <img src="docs/images/before-after.webp" alt="Sound waves of a word shaped like pipe. In the original both P sounds are tall spikes; with Hushphonia they are almost flat while the vowel stays the same" width="100%">
+  <br><sub>A computer-made word shaped like "pipe", run through the real filter with the Strong preset.</sub>
+</p>
 
-## Use
+Measured on 80 recorded American English sentences with the default **Balanced** preset:
 
-- **On/off:** the switch, the button in the YouTube player, or Alt+Shift+S. With picture sync on, switching does not shift the timing, so you can compare directly with the original.
-- **Presets:** Light, Balanced and Strong. Move a slider and choose **Save as…** to keep your own.
-- **Per channel:** while a video plays, tick **Use this preset only for (channel)**. From then on every change applies to that channel only. Untick it to go back to your general preset.
-- **Maximum reduction:** the most any sound may be softened. Lower sounds more natural, higher hides more.
-- **Bars under the sliders** move while a sound is being softened, also when the video plays in another window.
-- **Toolbar icon** shows the preset in use, `•••` for unsaved settings, or `off`.
-- **Keep picture in sync with sound:** the filter needs about 0.1 second, and the picture waits equally long. Windows does not always report bluetooth delay correctly; use **Fine-tune picture** if lips and sound do not match.
+| Sound | Change |
+|-------|--------|
+| P, B, T, D, K, S and Z | about 12 dB softer |
+| F, V, TH and H | 3 to 4 dB |
+| Vowels, L, R, M and N | less than 1 dB |
 
-## Good to know
+10 dB softer sounds roughly half as loud. The sounds are softened, not erased, so speech stays easy to follow.
 
-- Music and loud background noise make detection less precise.
-- Picture-in-picture windows cannot be kept in sync. HDR videos are shown as normal (SDR) video while sync is on.
-- Another extension that changes YouTube sound (volume booster, equalizer) can conflict.
+## What you get
+
+- **A slider for each sound.** P and B, T/D/K, S and lisping, and mouth sounds, each from off to strong.
+- **Natural voices.** A sound is only turned down as far as it sticks out above the voice, and never past your own limit.
+- **Lips stay in sync.** The filter needs a tenth of a second, so the picture waits exactly as long.
+- **Your own presets.** Start from Light, Balanced or Strong, change it and save it under your own name.
+- **Per channel.** Give a YouTube channel its own preset. It switches by itself when you open a video.
+- **Compare in one click.** A button in the YouTube player, or **Alt+Shift+S**, switches between softened and original.
+- **See it work.** Bars show which sounds are being softened, also when the video plays in another window.
+- **Private.** Everything happens on your own computer. No account, no uploads.
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/images/popup-light.webp" width="320" alt="The popup in light mode with the Balanced preset">
+      <br><sub>The default, <strong>Balanced</strong></sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/images/popup-dark.webp" width="320" alt="The popup in dark mode with an own preset for one channel">
+      <br><sub>An own preset for one channel. The popup follows your light or dark mode</sub>
+    </td>
+  </tr>
+</table>
+
+## Installation
+
+You need Chrome, Edge, Brave or another Chromium browser, version 111 or newer. Firefox is not supported.
+
+1. [Download the zip](https://github.com/Joeyschrama/Hushphonia/archive/refs/heads/main.zip) and unzip it into a folder
+   you keep.
+2. Open `chrome://extensions` (`edge://extensions`, `brave://extensions`).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and select the `extension` folder.
+5. Reload any open YouTube tabs and start a video.
+
+> [!TIP]
+> **Updating:** copy the new files over the same folder, so your settings stay. Then click the round arrow on the
+> Hushphonia card and reload YouTube.
+
+## Usage
+
+Click the toolbar icon while a video plays. The icon shows the preset in use, `•••` for changes you have not saved, or
+`off`.
+
+| Control | What it does |
+|---------|--------------|
+| Switch at the top | Softened or original sound. Also **Alt+Shift+S**, or the button in the player |
+| Preset list | Light, Balanced, Strong and your own. Move a slider and choose **Save as…** to add one |
+| **Use this preset only for …** | Keeps the preset for this channel. Changes then apply to that channel only |
+| Four sliders | How much each kind of sound is softened |
+| **Maximum reduction** | The most any sound may be turned down. Lower is more natural, higher hides more |
+| **Keep picture in sync with sound** | Holds the picture back as long as the sound. On by default |
+| **Fine-tune picture** | For devices that report their delay wrongly, such as some bluetooth headphones |
+
+**Still hear one sound too much?** Raise only that slider. **Does the voice sound dull?** Lower **Maximum reduction**
+first.
+
+## Troubleshooting
+
+**Nothing changes.** Reload the YouTube tab after installing or updating. If the popup asks for it, click once on the page.
+
+**Lips and sound do not match.** Move **Fine-tune picture**. Without sync the sound is about a tenth of a second late.
+
+**It conflicts with another extension.** Only one extension can change the sound of a video. Turn off volume boosters and
+equalizers on YouTube.
+
+## Known limitations
+
+- Music and loud background noise make it harder to recognise sounds. Switch it off for music videos.
+- A picture-in-picture window cannot be kept in sync.
+- HDR videos are shown as normal video while sync is on.
+- It is not a medical device or a treatment.
+
+## Privacy
+
+The extension makes no network requests of its own and collects nothing. Sound is processed live and never recorded. Your
+settings, including the channels you gave a preset, stay in this browser.
+
+| Permission | Why it is needed |
+|------------|------------------|
+| `storage` | Saves your sliders, presets and channels |
+| YouTube addresses | The only sites where it runs |
 
 ## How it works
 
-- `extension/dsp.js`: detects the sounds and softens them, with about 50 ms of look-ahead.
-- `extension/worklet.js`: runs that filter on the video's sound.
-- `extension/sync.js`: holds the picture back by the same amount.
-- `extension/content.js` and `channel.js`: connect it to the YouTube page.
+A sound can only be softened in time if you know it is coming. The filter therefore listens about 50 ms ahead: it looks
+for a short silence followed by a burst (P, T, K), for strong highs (S), and for quiet sounds in the pauses of speech.
 
-## Tests
+| File | What it does |
+|------|--------------|
+| `extension/dsp.js` | Recognises the sounds and softens them |
+| `extension/worklet.js` | Runs the filter on the sound of the video |
+| `extension/sync.js` | Holds the picture back by the same time |
+| `extension/content.js`, `channel.js` | Connect it to the YouTube page and find the channel |
+| `extension/popup.js`, `settings.js` | The popup, presets and saved settings |
 
-Needs Node, ffmpeg, openssl and Chromium. In `tests`:
+## Contributing
+
+Issues and pull requests are welcome. There is no build step: edit, reload the extension, refresh YouTube.
+
+<details>
+<summary><strong>Run the tests</strong></summary>
+<br>
+
+You need Node.js, ffmpeg, openssl and Chromium.
 
 ```sh
+cd tests
 npm install
 sh make-fixtures.sh
 export CHROME=/path/to/chromium
 node passthrough.mjs    # filter off: output equals input
-node migration.mjs      # upgrade of the sync setting
+node migration.mjs      # settings survive an update
 node ui.mjs             # popup, presets, channels, player button
 node picture-delay.mjs  # picture delay as shown on screen
 node av-sync.mjs        # flash versus beep
 ```
 
-`TIMIT=/path/to/timit node quality.mjs` measures how much each kind of sound changes. It needs the TIMIT sample from NLTK (`nltk.download('timit')`), which is not included here.
+`TIMIT=/path/to/timit node quality.mjs` measures how much each kind of sound changes. It needs the TIMIT sample from NLTK
+(`nltk.download('timit')`), which is not included here.
+
+`node tools/readme-images.mjs`, from the main folder, redraws the pictures on this page.
+
+</details>
+
+## Questions and ideas
+
+Is there a sound it misses, or a voice that sounds odd? [Open an issue](https://github.com/Joeyschrama/Hushphonia/issues)
+with a link to the video, the time and your preset. If Hushphonia makes videos easier to listen to, a star helps other
+people find it.
 
 ## License
 
