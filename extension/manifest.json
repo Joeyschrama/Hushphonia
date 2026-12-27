@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Hushphonia: softer speech for YouTube",
+  "short_name": "Hushphonia",
+  "version": "2.0.1",
+  "description": "Softens hard P/B/T/D/K sounds, sharp S sounds and mouth noises in YouTube videos. Made for misophonia. Runs on your own computer.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "host_permissions": ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+      "js": ["settings.js", "sync.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"],
+      "js": ["channel.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["worklet.js", "dsp.js"],
+      "matches": ["*://*.youtube.com/*", "*://*.youtube-nocookie.com/*"]
+    }
+  ],
+  "action": { "default_popup": "popup.html", "default_title": "Hushphonia" },
+  "commands": {
+    "toggle": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Switch between softened and original sound"
+    }
+  },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

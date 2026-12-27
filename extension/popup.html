@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hushphonia</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f6f5; --card:#fff; --ink:#1d2b29; --dim:#5c6d69; --line:#dbe3e0; --accent:#2b7a6b; --on:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141b1a; --card:#1d2725; --ink:#e6eeeb; --dim:#9aaca7; --line:#30403c; --accent:#6cc3b0; --on:#0f1a18; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { width: 350px; margin: 0; padding: 14px; background: var(--bg); color: var(--ink); font: 13.5px/1.35 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  header > div { min-width: 0; }
+  h1 { font-size: 17px; font-weight: 600; margin: 0; }
+  #status { color: var(--dim); font-size: 12.5px; margin: 1px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .switch { appearance: none; flex: none; width: 46px; height: 26px; margin: 0; border-radius: 13px; background: var(--dim); position: relative; cursor: pointer; }
+  .switch::after { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 20px; border-radius: 50%; background: var(--card); transition: translate .15s; }
+  .switch:checked { background: var(--accent); }
+  .switch:checked::after { translate: 20px; }
+  button, select, input[type=text] { font: inherit; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  button { cursor: pointer; white-space: nowrap; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .line { display: flex; gap: 6px; }
+  .line > select, .line > input { flex: 1; min-width: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin-top: 8px; }
+  .card button { background: transparent; }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; min-width: 0; }
+  .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; }
+  .check span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #channelRow { margin-top: 9px; }
+  .top { display: flex; justify-content: space-between; gap: 8px; }
+  .top output { color: var(--dim); font-variant-numeric: tabular-nums; }
+  .row + .row, #nudgeRow { margin-top: 9px; }
+  input[type=range] { width: 100%; margin: 4px 0; accent-color: var(--accent); display: block; }
+  .meter { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .12s linear; }
+  main.off { opacity: .55; }
+  #channels { list-style: none; margin: 6px 0 0; padding: 0; max-height: 96px; overflow: auto; }
+  #channels li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 2px 0; }
+  #channels span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #channels button { padding: 2px 8px; }
+  summary { cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Hushphonia</h1><p id="status">Looking for a video…</p></div>
+  <input class="switch" type="checkbox" role="switch" id="enabled" aria-label="Soften speech" title="Alt+Shift+S">
+</header>
+<main>
+  <div class="line">
+    <select id="preset" aria-label="Preset"></select>
+    <button id="update" hidden>Update</button>
+    <button id="saveAs" hidden>Save as…</button>
+    <button id="remove" hidden>Delete</button>
+  </div>
+  <form class="line" id="nameForm" hidden>
+    <input type="text" id="name" maxlength="30" placeholder="Name of your preset" aria-label="Name of your preset" required>
+    <button class="primary">Save</button>
+    <button type="button" id="cancel">Cancel</button>
+  </form>
+  <label class="check" id="channelRow" hidden><input type="checkbox" id="channelOn"><span id="channelLabel"></span></label>
+  <div class="card" id="rows"></div>
+  <div class="card">
+    <label class="check"><input type="checkbox" id="sync"><span>Keep picture in sync with sound</span></label>
+    <div id="nudgeRow" class="row">
+      <div class="top"><label for="nudge">Fine-tune picture</label><output id="nudgeOut" for="nudge"></output></div>
+      <input type="range" id="nudge" min="-150" max="250" step="5">
+    </div>
+  </div>
+  <details class="card" id="channelCard" hidden><summary></summary><ul id="channels"></ul></details>
+</main>
+<script src="settings.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>
