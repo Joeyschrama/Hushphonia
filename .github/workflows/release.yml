@@ -10,28 +10,26 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WEB_EXT: web-ext@10.10.0
     steps:
       - uses: actions/checkout@v7
 
       - name: Check that the tag matches the manifest version
         run: test "v$(jq -r .version extension/manifest.json)" = "$GITHUB_REF_NAME"
 
-      - name: Validate
+      - name: Validate and build
         run: |
           for file in extension/*.js; do node --check "$file"; done
-          cd tests
-          node passthrough.mjs
-          node migration.mjs
+          (cd tests && node passthrough.mjs && node migration.mjs)
+          node tools/build.mjs
+          npx --yes "$WEB_EXT" lint --self-hosted --source-dir dist/firefox
 
-      - name: Package
-        run: |
-          mkdir -p dist
-          cp LICENSE extension/
-          (cd extension && zip -qr "../dist/hushphonia-$GITHUB_REF_NAME.zip" .)
+      - name: Package for Chrome
+        run: (cd dist/chrome && zip -qr "../hushphonia-chrome-$GITHUB_REF_NAME.zip" .)
 
       - name: Publish GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
         # A release made on the GitHub website already exists when this runs: only add the zip then.
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
@@ -39,3 +37,24 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" dist/*.zip --title "Hushphonia $GITHUB_REF_NAME" --generate-notes
           fi
+
+      - name: Sign and add the Firefox version
+        # Firefox only installs extensions signed by Mozilla. The keys come from
+        # https://addons.mozilla.org/developers/addon/api/key/. Mozilla accepts each version
+        # number once, so a re-run skips a version that is already on the release.
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          xpi="hushphonia-firefox-$GITHUB_REF_NAME.xpi"
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::warning::No Firefox version: add the secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, then re-run this job."
+            exit 0
+          fi
+          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -qxF "$xpi"; then
+            echo "$xpi is already on the release"
+            exit 0
+          fi
+          npx --yes "$WEB_EXT" sign --channel unlisted --source-dir dist/firefox --artifacts-dir dist/signed
+          mv dist/signed/*.xpi "dist/$xpi"
+          gh release upload "$GITHUB_REF_NAME" "dist/$xpi" dist/firefox-updates.json --clobber

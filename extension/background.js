@@ -1,4 +1,5 @@
-importScripts('settings.js');
+// Chrome runs this as a service worker; Firefox loads settings.js through the manifest.
+if (typeof importScripts === 'function') importScripts('settings.js');
 
 chrome.action.setBadgeBackgroundColor({ color: '#2b7a6b' });
 

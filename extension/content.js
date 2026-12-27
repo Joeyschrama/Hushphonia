@@ -9,7 +9,9 @@
   const attached = new Map(); // video -> { node, meter, picture }
   const waiting = new Set();
 
-  const nodeSettings = () => ({
+  // Firefox only lets the audio thread have objects that belong to the page.
+  const forPage = (o) => (typeof cloneInto === 'function' ? cloneInto(o, window) : o);
+  const nodeSettings = () => forPage({
     enabled: store.enabled,
     sync: store.sync,
     ...Hush.valuesOf(store, Hush.profileFor(store, channel?.id)),

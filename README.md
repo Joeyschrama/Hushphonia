@@ -49,6 +49,7 @@ Measured on 80 recorded American English sentences with the default **Balanced**
 - **Per channel.** Give a YouTube channel its own preset. It switches by itself when you open a video.
 - **Compare in one click.** A button in the YouTube player, or **Alt+Shift+S**, switches between softened and original.
 - **See it work.** Bars show which sounds are being softened, also when the video plays in another window.
+- **Chrome and Firefox.** The same filter in both.
 - **Private.** Everything happens on your own computer. No account, no uploads.
 
 <table>
@@ -66,7 +67,20 @@ Measured on 80 recorded American English sentences with the default **Balanced**
 
 ## Installation
 
-You need Chrome, Edge, Brave or another Chromium browser, version 111 or newer. Firefox is not supported.
+| Browser | Version | Download |
+|---------|---------|----------|
+| Chrome, Edge, Brave and other Chromium browsers | 111 or newer | `hushphonia-chrome-….zip` |
+| Firefox for desktop | 140 or newer | `hushphonia-firefox-….xpi`, from release 2.1.0 on |
+
+### Firefox
+
+1. Open the [latest release](https://github.com/Joeyschrama/Hushphonia/releases/latest) in Firefox and click the `.xpi` file.
+2. Allow GitHub to install it and choose **Add**.
+3. Reload any open YouTube tabs and start a video.
+
+Firefox installs new versions by itself.
+
+### Chrome, Edge and Brave
 
 1. Download the zip from the [latest release](https://github.com/Joeyschrama/Hushphonia/releases/latest) and unzip it into a
    folder you keep.
@@ -115,7 +129,7 @@ equalizers on YouTube.
 
 ## Privacy
 
-The extension makes no network requests of its own and collects nothing. Sound is processed live and never recorded. Your
+The extension makes no network requests of its own and collects nothing. Firefox itself checks GitHub for new versions. Sound is processed live and never recorded. Your
 settings, including the channels you gave a preset, stay in this browser.
 
 | Permission | Why it is needed |
@@ -135,16 +149,19 @@ for a short silence followed by a burst (P, T, K), for strong highs (S), and for
 | `extension/sync.js` | Holds the picture back by the same time |
 | `extension/content.js`, `channel.js` | Connect it to the YouTube page and find the channel |
 | `extension/popup.js`, `settings.js` | The popup, presets and saved settings |
+| `tools/build.mjs` | Makes the Chrome and Firefox versions from the same code |
 
 ## Contributing
 
-Issues and pull requests are welcome. There is no build step: edit, reload the extension, refresh YouTube.
+Issues and pull requests are welcome. In Chrome there is no build step: load the `extension`
+folder, edit, reload the extension, refresh YouTube. For Firefox, run `node tools/build.mjs`, then open
+`about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `dist/firefox/manifest.json`.
 
 <details>
 <summary><strong>Run the tests</strong></summary>
 <br>
 
-You need Node.js, ffmpeg, openssl and Chromium.
+You need Node.js, ffmpeg, openssl and Chromium. The Firefox test also needs Firefox, geckodriver, zip and a sound device.
 
 ```sh
 cd tests
@@ -156,6 +173,7 @@ node migration.mjs      # settings survive an update
 node ui.mjs             # popup, presets, channels, player button
 node picture-delay.mjs  # picture delay as shown on screen
 node av-sync.mjs        # flash versus beep
+FIREFOX=/path/to/firefox GECKODRIVER=/path/to/geckodriver node firefox.mjs    # the Firefox version
 ```
 
 `TIMIT=/path/to/timit node quality.mjs` measures how much each kind of sound changes. It needs the TIMIT sample from NLTK
@@ -166,7 +184,9 @@ node av-sync.mjs        # flash versus beep
 
 </details>
 
-To publish a release, set `version` in `extension/manifest.json`, then push a matching tag such as `v2.0.1`.
+To publish a release, set `version` in `extension/manifest.json`, then push a matching tag such as `v2.1.0`. The workflow
+adds both downloads. For Firefox it needs a [Mozilla API key](https://addons.mozilla.org/developers/addon/api/key/) in the
+repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`; without it only the Chrome version is added.
 
 ## Questions and ideas
 
