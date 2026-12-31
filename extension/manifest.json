@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Hushphonia: softer speech for YouTube",
   "short_name": "Hushphonia",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Softens hard P/B/T/D/K sounds, sharp S sounds and mouth noises in YouTube videos. Made for misophonia. Runs on your own computer.",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],

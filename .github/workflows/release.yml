@@ -22,7 +22,7 @@ jobs:
       - name: Validate and build
         run: |
           for file in extension/*.js; do node --check "$file"; done
-          (cd tests && node passthrough.mjs && node migration.mjs)
+          (cd tests && node passthrough.mjs && node sibilants.mjs && node migration.mjs)
           node tools/build.mjs
           npx --yes "$WEB_EXT" lint --self-hosted --source-dir dist/firefox
 

@@ -122,6 +122,15 @@ export class SpeechSoftener {
     this.ref = -60;
     this.sinceRelease = 1e9;
     this.sinceVoice = 1e9;
+    // Must have a value from the very first frame: one NaN here would switch the
+    // whole filter off until the page is reloaded.
+    this.active = false;
+    this.vowelAt = -1;
+    this.labial = 0;
+    this.sureness = 0;
+    this.holdS = 0;       // last sibilant: how sure, how loud, frames left
+    this.holdOver = -120;
+    this.holdFor = 0;
     this.meter = { p: 0, t: 0, s: 0, lip: 0 };
 
     this.shapeT = new Float32Array(BINS);
@@ -141,7 +150,7 @@ export class SpeechSoftener {
     // 100% = deepest cut in dB, never beyond the user's own maximum
     this.cutP = Math.min(c.max, (on * c.p * 36) / 100);
     this.cutT = Math.min(c.max, (on * c.t * 32) / 100);
-    this.cutS = Math.min(c.max, (on * c.s * 28) / 100);
+    this.cutS = Math.min(c.max, (on * c.s * 36) / 100);
     this.cutLip = Math.min(c.max, (on * c.lip * 36) / 100);
   }
 
@@ -345,6 +354,26 @@ export class SpeechSoftener {
     const click = ramp(rel - side, 7, 13);
     this.tLip[i] = Math.max(soft, click * (1 - voice));
 
+    // A sibilant hisses at full strength from its first instant, but is recognised
+    // a few ms later. So start the cut early, hold it briefly, and base it on the
+    // level of the sibilant itself instead of on the still quiet edge.
+    if (sib > 0) {
+      for (let o = 1; o <= frames(8); o++) {
+        const j = (c - o) % HIST;
+        this.tS[j] = Math.max(this.tS[j], sib);
+        this.overS[j] = Math.max(this.overS[j], this.overS[i]);
+      }
+      if (sib >= this.holdS || this.holdFor <= 0) {
+        this.holdS = sib;
+        this.holdOver = this.overS[i];
+      }
+      this.holdFor = frames(6);
+    }
+    if (this.holdFor-- > 0) {
+      this.tS[i] = Math.max(this.tS[i], this.holdS);
+      this.overS[i] = Math.max(this.overS[i], this.holdOver - 6);
+    }
+
     // The cut must be in place before the sound starts (window length).
     if (burst > 0) {
       for (let o = 1; o <= frames(5); o++) {
@@ -368,7 +397,7 @@ export class SpeechSoftener {
     const pw = this.power[j];
     const m = this.meter;
     m.p = Math.max(m.p * 0.995, p / 36); m.t = Math.max(m.t * 0.995, t / 32);
-    m.s = Math.max(m.s * 0.995, s / 28); m.lip = Math.max(m.lip * 0.995, lip / 36);
+    m.s = Math.max(m.s * 0.995, s / 36); m.lip = Math.max(m.lip * 0.995, lip / 36);
 
     const { gain, floor, re, im, win } = this;
     for (let k = 0; k < BINS; k++) {

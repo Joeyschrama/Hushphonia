@@ -169,6 +169,7 @@ npm install
 sh make-fixtures.sh
 export CHROME=/path/to/chromium
 node passthrough.mjs    # filter off: output equals input
+node sibilants.mjs      # an S is soft from its very start
 node migration.mjs      # settings survive an update
 node ui.mjs             # popup, presets, channels, player button
 node picture-delay.mjs  # picture delay as shown on screen
