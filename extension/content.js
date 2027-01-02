@@ -8,6 +8,30 @@
   let error = '';
   const attached = new Map(); // video -> { node, meter, picture }
   const waiting = new Set();
+  const blocked = new Set();  // videos whose sound another extension already plays
+
+  // Firefox starts a new copy of this script in open tabs after an update or after
+  // switching the extension off and on, while the audio of the old copy plays on.
+  // Without this, the sound would be heard twice.
+  const pageWindow = window.wrappedJSObject; // Firefox only
+  const inherited = new WeakSet();
+  if (pageWindow?.hushphoniaAudio) {
+    try {
+      // The page can put anything here, so only ever call the browser's own close().
+      AudioContext.prototype.close.call(new XPCNativeWrapper(pageWindow.hushphoniaAudio)).catch(() => {});
+      for (const v of document.querySelectorAll('video')) inherited.add(v);
+    } catch { /* not ours */ }
+  }
+  document.querySelectorAll('canvas[data-hushphonia], .hushphonia-button').forEach((e) => e.remove());
+
+  // Firefox gives every extension its own copy of a video's sound. Next to an
+  // equalizer, the filtered sound would play on top of theirs, 53 ms later.
+  // (Chrome refuses the second one by itself.)
+  const takenByOther = (v) => v.mozAudioCaptured === true && !inherited.has(v);
+  function isShared() {
+    for (const v of blocked) if (!v.isConnected) blocked.delete(v);
+    return [...blocked].some((v) => !v.paused) || (blocked.size > 0 && attached.size === 0);
+  }
 
   // Firefox only lets the audio thread have objects that belong to the page.
   const forPage = (o) => (typeof cloneInto === 'function' ? cloneInto(o, window) : o);
@@ -31,7 +55,7 @@
     }
     if (store.enabled) document.querySelectorAll('video').forEach(consider);
     drawButtons();
-    const text = Hush.badge(store, Hush.profileFor(store, channel?.id));
+    const text = store.enabled && isShared() ? '!' : Hush.badge(store, Hush.profileFor(store, channel?.id));
     if (window === top && text !== badge) {
       badge = text;
       chrome.runtime.sendMessage({ badge: text }).catch(() => { badge = null; });
@@ -62,6 +86,7 @@
     ready ??= (async () => {
       await loaded;
       ctx = new AudioContext({ sampleRate: 48000, latencyHint: 'interactive' });
+      if (pageWindow) pageWindow.hushphoniaAudio = ctx;
       await ctx.audioWorklet.addModule(chrome.runtime.getURL('worklet.js'));
       moduleReady = true;
       ctx.onstatechange = attachWaiting;
@@ -88,6 +113,10 @@
     for (const video of waiting) {
       waiting.delete(video);
       if (attached.has(video)) continue;
+      if (takenByOther(video)) {
+        if (!blocked.has(video)) { blocked.add(video); apply(); }
+        continue;
+      }
       try {
         // Build the chain first, reroute the video last.
         const node = new AudioWorkletNode(ctx, 'hushphonia', {
@@ -174,10 +203,11 @@
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     if (msg !== 'status') return;
     for (const [v, a] of attached) if (!v.isConnected) a.picture.hide();
-    if (window !== top && attached.size === 0) return;
+    if (window !== top && attached.size === 0 && blocked.size === 0) return;
     let meter = null, playing = false;
     for (const [v, a] of attached) if (!v.paused) { playing = true; meter = a.meter; }
-    const state = attached.size ? 'active'
+    const state = isShared() ? 'shared'
+      : attached.size ? 'active'
       : error ? 'error'
       : waiting.size ? 'click' : 'idle';
     reply({ state, playing, meter, error, channel, delay: Math.round(pictureDelay()) });

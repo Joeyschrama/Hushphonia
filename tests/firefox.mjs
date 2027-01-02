@@ -131,6 +131,53 @@ try {
   await tab(handle);
   await click('#sync');
 
+  // A fresh copy of the extension in an open tab (update, or off and on) takes over from the old one.
+  const install = (p) => wd('POST', '/moz/addon/install', { path: p, temporary: true });
+  await tab(video);
+  await js('v.play()');
+  const state = async () => {
+    await tab(handle).catch(() => {});
+    const w = await wd('POST', '/window/new', { type: 'tab' });
+    await tab(w.handle);
+    await go(`moz-extension://${UUID}/popup.html`);
+    await wait(1000);
+    return later(`const [t] = await chrome.tabs.query({ url: '*://*.youtube.com/*' }); return { ...await chrome.tabs.sendMessage(t.id, 'status'), badge: await chrome.action.getBadgeText({ tabId: t.id }), text: document.querySelector('#status').textContent };`);
+  };
+  await js('window.oldAudio = window.wrappedJSObject ? window.wrappedJSObject.hushphoniaAudio : window.hushphoniaAudio');
+  assert.equal(await js('return window.oldAudio.state'), 'running');
+  await install(path.join(root, 'dist/firefox.zip'));
+  await wait(1500);
+  assert.equal(await js('return window.oldAudio.state'), 'closed');
+  for (let i = 0; i < 20 && await canvases() !== 1; i++) await wait(200);
+  assert.equal(await canvases(), 1);
+  assert.equal(await js("return document.querySelectorAll('.hushphonia-button').length"), 1);
+  assert.equal((await state()).state, 'active');
+
+  // Next to an equalizer the sound would be heard twice: stay off and say so.
+  const eq = path.join(root, 'dist/equalizer');
+  fs.mkdirSync(eq, { recursive: true });
+  fs.writeFileSync(path.join(eq, 'manifest.json'), JSON.stringify({
+    manifest_version: 3, name: 'Equalizer', version: '1', host_permissions: ['*://*.youtube.com/*'],
+    browser_specific_settings: { gecko: { id: 'equalizer@test' } },
+    content_scripts: [{ matches: ['*://*.youtube.com/*'], js: ['eq.js'] }],
+  }));
+  fs.writeFileSync(path.join(eq, 'eq.js'), `document.addEventListener('playing', (e) => {
+    const c = new AudioContext(); c.createMediaElementSource(e.target).connect(c.destination); }, { capture: true, once: true });`);
+  execFileSync('sh', ['-c', 'rm -f ../equalizer.zip && zip -qr ../equalizer.zip .'], { cwd: eq });
+  await install(path.join(root, 'dist/equalizer.zip'));
+  await tab(video);
+  await go(`https://www.youtube.com:${SITE}/speech/watch`);
+  await wait(800);
+  await js("v.addEventListener('click', () => v.play())");
+  await click('#v');
+  await wait(2000);
+  assert.equal(await canvases(), 0);
+  const shared = await state();
+  assert.equal(shared.state, 'shared');
+  assert.equal(shared.badge, '!');
+  assert.match(shared.text, /another extension/);
+  if (process.env.SHOT) fs.writeFileSync(process.env.SHOT.replace('.png', '-shared.png'), Buffer.from(await wd('GET', '/screenshot'), 'base64'));
+
   console.log('ALL OK');
 } catch (e) {
   console.error(e);

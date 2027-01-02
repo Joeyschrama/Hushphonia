@@ -118,7 +118,8 @@ first.
 **Lips and sound do not match.** Move **Fine-tune picture**. Without sync the sound is about a tenth of a second late.
 
 **It conflicts with another extension.** Only one extension can change the sound of a video. Turn off volume boosters and
-equalizers on YouTube.
+equalizers on YouTube, then reload the page. In Firefox you would otherwise hear the sound twice. Hushphonia stays off and
+shows **!** on its icon when it sees this, but it cannot see an equalizer that you turn on after the video has started.
 
 ## Known limitations
 

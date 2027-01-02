@@ -9,6 +9,7 @@ const TEXT = {
   idle: 'Start a video with sound',
   click: 'Click once on the YouTube page',
   none: 'Open or refresh a YouTube page',
+  shared: 'Not softening: another extension, such as an equalizer, already plays this sound. Turn it off and reload the page.',
 };
 const $ = (s) => document.querySelector(s);
 const ui = {};
@@ -203,6 +204,7 @@ function drawStatus() {
   } else text = TEXT[status.state] || `Does not work on this page (${status.error})`;
   $('#status').textContent = text;
   $('#status').title = text;
+  $('#status').classList.toggle('warn', text === TEXT.shared);
   for (const [key] of ROWS) {
     if (!ui[key].bar) continue;
     const v = store.enabled && status?.playing && status.meter ? status.meter[key] : 0;
